@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Adrija — Masonry Cards (Multi-page)</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb;
+  --card-bg:#ffffff;
+  --muted:#6b7280;
+  --accent: linear-gradient(135deg,#7b61ff,#ff6bcb);
+  --soft-shadow: 0 8px 24px rgba(16,24,40,0.06);
+  --soft-shadow-2: 0 18px 40px rgba(16,24,40,0.08);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;padding:28px;font-family:Poppins,system-ui,Segoe UI,Roboto,Arial;
+  background:var(--bg);color:#0f172a;
+}
+.header{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;
+}
+.brand{font-weight:600;font-size:20px;letter-spacing:0.2px;background:var(--accent);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav{display:flex;gap:12px}
+.nav a{padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:500}
+.nav a.active{background:#fff;border:1px solid rgba(15,23,42,0.04);box-shadow:var(--soft-shadow);color:#0f172a}
+.container{display:flex;gap:24px}
+.main{flex:1}
+.sidebar{width:280px}
+.card-grid{
+  column-count:3;column-gap:18px;
+}
+@media (max-width:1100px){.card-grid{column-count:2}}
+@media (max-width:700px){.card-grid{column-count:1}.container{flex-direction:column}.sidebar{width:100%}}
+.card{
+  background:var(--card-bg);display:inline-block;width:100%;margin:0 0 18px;border-radius:14px;overflow:hidden;transition:transform .32s cubic-bezier(.2,.9,.2,1),box-shadow .32s;box-shadow:var(--soft-shadow);
+}
+.card:hover{transform:translateY(-8px) scale(1.01);box-shadow:var(--soft-shadow-2)}
+.card img{width:100%;height:auto;display:block}
+.card-body{padding:12px 14px}
+.card-title{font-weight:600;margin-bottom:6px}
+.card-desc{font-size:13px;color:var(--muted);line-height:1.35;margin-bottom:10px}
+.card-meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.tag{display:inline-block;padding:6px 10px;border-radius:999px;background:linear-gradient(180deg,rgba(123,97,255,0.08),rgba(255,107,203,0.04));font-weight:600;color:#2b2b2b;margin-right:8px}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.filter-input{flex:1;min-width:180px;padding:10px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);background:white}
+.button{background:var(--accent);color:white;padding:10px 14px;border-radius:10px;border:none;cursor:pointer}
+.sidebar .box{background:var(--card-bg);padding:14px;border-radius:12px;box-shadow:var(--soft-shadow);margin-bottom:16px}
+.pagination{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.page-btn{padding:8px 12px;border-radius:8px;border:1px solid rgba(15,23,42,0.04);background:white;cursor:pointer}
+.page-btn.active{background:linear-gradient(90deg,#eef2ff, #fff0f7);border:none}
+.hero{margin-bottom:18px}
+.hero p{color:var(--muted);margin-top:6px}
+/* Hover expansion: show details overlay */
+.card .hover-details{position:relative}
+.card .hover-expand{
+  position:absolute;left:12px;right:12px;bottom:12px;padding:10px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.96),rgba(255,255,255,0.92));backdrop-filter:blur(6px);opacity:0;transform:translateY(8px);transition:opacity .22s,transform .22s
+}
+.card:hover .hover-expand{opacity:1;transform:translateY(0)}
+.small{font-size:12px;color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">Adrija — Masonry Cards</div>
+      <div class="small">Catalogue • Projects • Blog</div>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#home" data-route="home" class="active">Home</a>
+      <a href="#projects" data-route="projects">Projects</a>
+      <a href="#blog" data-route="blog">Blog</a>
+      <a href="#products" data-route="products">Products</a>
+    </nav>
+  </div>
+
+  <div class="container">
+    <main class="main" id="app">
+      <!-- Content injected by JS -->
+    </main>
+
+    <aside class="sidebar">
+      <div class="box">
+        <input id="search" class="filter-input" placeholder="Search cards by title or tag...">
+      </div>
+      <div class="box">
+        <div style="font-weight:600;margin-bottom:8px">Filters</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="page-btn" data-filter="all">All</button>
+          <button class="page-btn" data-filter="design">Design</button>
+          <button class="page-btn" data-filter="hardware">Hardware</button>
+          <button class="page-btn" data-filter="web">Web</button>
+          <button class="page-btn" data-filter="ai">AI</button>
+        </div>
+      </div>
+      <div class="box">
+        <div style="font-weight:600;margin-bottom:8px">About</div>
+        <div class="small">A soft, Pinterest-like masonry layout with hover expansion and multi-page SPA routing — perfect to show projects, posts, or products.</div>
+      </div>
+    </aside>
+  </div>
+
+<script>
+// Sample dataset (cards)
+const DATA = [];
+const TAGS = ['design','hardware','web','ai'];
+for(let i=1;i<=24;i++){
+  const tag = TAGS[i % TAGS.length];
+  DATA.push({
+    id:i,
+    title: (tag.charAt(0).toUpperCase()+tag.slice(1)) + ' Project ' + i,
+    desc: 'A short description showcasing features, tech stack and a teaser for project ' + i + '.',
+    tag: tag,
+    img: `https://picsum.photos/seed/${i}/600/400`
+  })
+}
+
+// Simple client-side hash router
+const ROUTES = ['home','projects','blog','products'];
+function setActiveNav(route){
+  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('active', a.dataset.route===route)});
+}
+
+function renderCard(item){
+  return `
+    <article class="card" data-tag="${item.tag}" data-title="${escapeHtml(item.title)}">
+      <div class="hover-details" style="position:relative">
+        <img src="${item.img}" alt="${escapeHtml(item.title)}">
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(item.title)}</div>
+          <div class="card-desc">${escapeHtml(item.desc)}</div>
+          <div class="card-meta">
+            <div><span class="tag">${item.tag.toUpperCase()}</span></div>
+            <div class="small">❤️  ${Math.floor(Math.random()*200)+5}</div>
+          </div>
+        </div>
+        <div class="hover-expand">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:600">Open Project</div>
+            <div class="small">by Adrija</div>
+          </div>
+        </div>
+      </div>
+    </article>
+  `
+}
+
+function escapeHtml(str){return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// Pages
+function renderHome(){
+  const cards = DATA.slice(0,9).map(renderCard).join('\n');
+  return `
+    <section class="hero">
+      <h2 style="margin:0 0 8px">Welcome, Adrija</h2>
+      <p class="small">Explore featured projects and latest posts. Click a category on the right to filter.</p>
+    </section>
+    <section>
+      <div class="card-grid">${cards}</div>
+      <div class="pagination"><button class="page-btn" onclick="navigate('projects')">See all projects →</button></div>
+    </section>
+  `
+}
+
+function renderProjects(page=1, pageSize=12, filter=null, query=null){
+  let items = DATA.slice();
+  if(filter && filter!=='all') items = items.filter(i=>i.tag===filter);
+  if(query) items = items.filter(i=> i.title.toLowerCase().includes(query.toLowerCase()) || i.tag.toLowerCase().includes(query.toLowerCase()));
+  const total = items.length;
+  const pages = Math.max(1, Math.ceil(total/pageSize));
+  page = Math.min(page,pages);
+  const start=(page-1)*pageSize;
+  const slice = items.slice(start, start+pageSize);
+  const cards = slice.map(renderCard).join('\n') || '<div class="empty">No items found.</div>';
+  // build pagination buttons
+  let pagBtns = '';
+  for(let p=1;p<=pages;p++) pagBtns += `<button class="page-btn ${p===page? 'active':''}" data-page="${p}">${p}</button>`;
+  return `
+    <section>
+      <h3 style="margin:0 0 12px">Projects</h3>
+      <div class="card-grid">${cards}</div>
+      <div class="pagination" data-pages="${pages}">${pagBtns}</div>
+    </section>
+  `
+}
+
+function renderBlog(){
+  const posts = DATA.slice(0,6).map(d=>`<div style="background:white;padding:12px;border-radius:10px;margin-bottom:12px;box-shadow:var(--soft-shadow)"><strong>${escapeHtml(d.title)}</strong><p class="small" style="margin:6px 0">${escapeHtml(d.desc)}</p><a href="#projects" onclick="navigate('projects')">Read project →</a></div>`).join('')
+  return `<section><h3>Blog</h3><div style="margin-top:12px">${posts}</div></section>`
+}
+
+function renderProducts(){
+  const products = DATA.slice(0,8).map(p=>`<div class="card" style="display:inline-block;width:100%">${renderCard(p)}</div>`).join('')
+  return `<section><h3>Products</h3><div class="card-grid">${products}</div></section>`
+}
+
+function navigate(route, opts={}){
+  location.hash = '#'+route;
+}
+
+function applyFiltersAndEvents(){
+  // search
+  const search = document.getElementById('search');
+  if(search){
+    search.oninput = ()=>{
+      const q = search.value.trim();
+      const current = location.hash.replace('#','') || 'home';
+      if(current==='projects' || current==='home') renderRoute();
+    }
+  }
+  // filter buttons
+  document.querySelectorAll('[data-filter]').forEach(b=>{
+    b.onclick = ()=>{
+      document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      renderRoute();
+    }
+  });
+  // dynamic pagination clicks
+  document.querySelectorAll('.pagination .page-btn').forEach(btn=>{
+    btn.onclick = (e)=>{
+      const p = Number(btn.dataset.page||1);
+      renderRoute({page:p});
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+  });
+}
+
+function renderRoute(opts={}){
+  const hash = location.hash.replace('#','') || 'home';
+  setActiveNav(hash);
+  const searchQ = document.getElementById('search')?.value?.trim() || '';
+  const activeFilter = document.querySelector('[data-filter].active')?.dataset.filter || 'all';
+  const app = document.getElementById('app');
+  if(hash==='home'){
+    app.innerHTML = renderHome();
+  } else if(hash==='projects'){
+    const page = opts.page || 1;
+    app.innerHTML = renderProjects(page,12, activeFilter, searchQ);
+  } else if(hash==='blog'){
+    app.innerHTML = renderBlog();
+  } else if(hash==='products'){
+    app.innerHTML = renderProducts();
+  } else {
+    app.innerHTML = '<div class="empty">Page not found.</div>'
+  }
+  // re-attach events for new elements
+  applyFiltersAndEvents();
+}
+
+// initialize default filter button
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('[data-filter]')[0].classList.add('active');
+  // nav links
+  document.querySelectorAll('#nav a').forEach(a=>{a.onclick=(e)=>{e.preventDefault();navigate(a.dataset.route)}})
+  window.addEventListener('hashchange', renderRoute);
+  renderRoute();
+});
+</script>
+</body>
+</html>
